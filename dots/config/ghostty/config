@@ -6,6 +6,7 @@ font-size = 16
 maximize = true
 macos-titlebar-style = hidden
 font-feature = -calt, -liga, -dlig
+macos-option-as-alt = left
 
 # Follow the macOS light/dark appearance
 theme = light:light,dark:dark
