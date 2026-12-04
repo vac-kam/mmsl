@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 let
+  host = import ./host.nix;
+
   blackWallpaper = pkgs.runCommand "black-wallpaper.png" {
     nativeBuildInputs = [ pkgs.imagemagick ];
   } ''
@@ -12,6 +14,14 @@ in
 
   programs.home-manager.enable = true;
   programs.zsh.enable = true;
+
+  programs.git = {
+    enable = true;
+    settings.user = {
+      name = host.gitName;
+      email = host.gitEmail;
+    };
+  };
 
   programs.desktoppr = {
     enable = true;

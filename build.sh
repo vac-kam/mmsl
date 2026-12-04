@@ -6,12 +6,37 @@ CONFIG_DIR="$HOME/.config/mmsl"
 # Generate machine-specific configuration
 HOSTNAME="$(scutil --get LocalHostName)"
 USERNAME="$(whoami)"
+HOST_FILE="$CONFIG_DIR/host.nix"
 
-cat > "$CONFIG_DIR/host.nix" <<EOF
+read_host_value() {
+    [[ -f "$HOST_FILE" ]] || return 0
+    sed -n "s/^[[:space:]]*$1 = \"\(.*\)\";[[:space:]]*$/\1/p" "$HOST_FILE" | sed 's/\\\(.\)/\1/g'
+}
+
+prompt_value() {
+    local value=""
+    while [[ -z "$value" ]]; do
+        read -rp "$1: " value
+    done
+    printf '%s' "$value"
+}
+
+nix_escape() {
+    printf '%s' "$1" | sed 's/[\\"$]/\\&/g'
+}
+
+GIT_NAME="$(read_host_value gitName)"
+GIT_EMAIL="$(read_host_value gitEmail)"
+[[ -n "$GIT_NAME" ]] || GIT_NAME="$(prompt_value "Git name")"
+[[ -n "$GIT_EMAIL" ]] || GIT_EMAIL="$(prompt_value "Git email")"
+
+cat > "$HOST_FILE" <<EOF
 {
   hostname = "$HOSTNAME";
   username = "$USERNAME";
   homeDirectory = "/Users/$USERNAME";
+  gitName = "$(nix_escape "$GIT_NAME")";
+  gitEmail = "$(nix_escape "$GIT_EMAIL")";
 }
 EOF
 
