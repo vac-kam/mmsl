@@ -42,7 +42,8 @@ EOF
 
 HOST="$(scutil --get LocalHostName)"
 
-FLAKE="$CONFIG_DIR#mmsl"
+# path: (not git) so the gitignored, generated host.nix is visible to the flake
+FLAKE="path:$CONFIG_DIR#mmsl"
 
 # Install Nix if missing
 if ! command -v nix &>/dev/null; then
