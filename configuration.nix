@@ -142,5 +142,10 @@ in
     "/run/current-system/sw/bin"
   ];
 
-  home-manager.users.${host.username} = import ./home.nix;
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "backup";
+    users.${host.username} = import ./home.nix;
+  };
 }
