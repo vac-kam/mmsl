@@ -1,7 +1,7 @@
 # Make Mac Suck Less
 Opinionated declarative MacOS setup, leveraging nix-darwin where possible, otherwise settling for mise and other declaratively driven options.
 
-## Install
+## Getting started
 > [!WARNING]
 > Intended only for a fresh (or factory reset) Mac. On a system that already has things installed and configured, this can overwrite or conflict with your existing setup and leave a mess.
 
@@ -9,15 +9,21 @@ Opinionated declarative MacOS setup, leveraging nix-darwin where possible, other
 curl -fsSL https://raw.githubusercontent.com/vac-kam/mmsl/HEAD/install.sh | sh
 ```
 
-This clones the repo into `~/.config/mmsl` and runs `build.sh`, which installs Nix if needed, asks for your git name and email, and activates the configuration. From then on, apply changes with `rebuild`.
+This clones the repo into `~/.config/mmsl` and runs `build.sh`, which:
+1) ensures xcode command line tools are installed
+2) ensures nix is installed
+3) handles some nuance nix-darwin can't control
+4) builds the nix configuration
 
-## Features
-- Console first: Ghostty, zsh with Powerlevel10k, tmux, neovim, lazygit
-- AeroSpace tiling window manager with i3-like keybindings
-- Touch ID for sudo, including inside tmux
-- Left Ctrl and Fn swapped
-- Minimal desktop: auto-hiding dock, no desktop icons or widgets, black wallpaper
-- Live-editable dotfiles managed by home-manager
+After the first build, you can use the `rebuild` alias to invoke the build script.
+
+## Features and nicities
+- Console centric
+- AeroSpace
+- Touch ID for sudo
+- Fn / Ctrl swapped (for normal people)
+- Minimalist maxxing
+- Mutable dotfiles symlinked to `~/.config/` via home-manager (hot reload with Nix? Yay)
 
 ## Architecture
 - `install.sh` - Bootstrap: clone the repo and run `build.sh`.
@@ -27,4 +33,7 @@ This clones the repo into `~/.config/mmsl` and runs `build.sh`, which installs N
 - `dots/config/` - dotfiles symlinked into `~/.config/` leveraging home-manager. Symlinks point straight at this repo, so edits apply without a rebuild.
 - `dots/home/` - dotfiles symlinked into `~/` leveraging home-manager. They go through the nix store, so they are read-only and edits require a rebuild.
 
-New top-level entries in `dots/*/` require a rebuild.
+## Good to know
+- New top-level entries in `dots/*/` require a rebuild.
+- Only `dots/config/` has hot reload, while `dots/home/` required rebuild.
+- The build script extract the hostname from macos and puts it into host.nix. If you want to change the hostname, you need to do so via MacOS! - This is kind of an anti-pattern, but it's the only easy and reasonable way, to make this installable on a fresh Macbook without any setup.
