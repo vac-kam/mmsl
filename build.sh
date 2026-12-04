@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_DIR="$HOME/.config/mmsl"
+
+# Generate machine-specific configuration
+HOSTNAME="$(scutil --get LocalHostName)"
+USERNAME="$(whoami)"
+
+cat > "$CONFIG_DIR/host.nix" <<EOF
+{
+  hostname = "$HOSTNAME";
+  username = "$USERNAME";
+  homeDirectory = "/Users/$USERNAME";
+}
+EOF
+
+HOST="$(scutil --get LocalHostName)"
+
+FLAKE="$CONFIG_DIR#mmsl"
+
+# Install Nix if missing
+if ! command -v nix &>/dev/null; then
+    curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
+fi
+
+# Install Xcode Command Line Tools if missing
+if ! xcode-select -p &>/dev/null; then
+    echo "Xcode Command Line Tools missing. Installing..."
+    xcode-select --install
+    echo "Complete the installation, then run ./build.sh again."
+    exit 1
+fi
+
+NIX_BIN="$(command -v nix || true)"
+if [[ -z "$NIX_BIN" ]]; then
+    NIX_BIN="/nix/var/nix/profiles/default/bin/nix"
+fi
+
+if [[ ! -x "$NIX_BIN" ]]; then
+    echo "Error: Nix executable not found."
+    exit 1
+fi
+
+# First activation: preserve the installer-generated Nix config
+if [[ ! -x /run/current-system/sw/bin/darwin-rebuild ]]; then
+    if [[ -f /etc/nix/nix.conf && ! -L /etc/nix/nix.conf ]]; then
+        BACKUP="/etc/nix/nix.conf.before-nix-darwin"
+
+        if [[ -e "$BACKUP" ]]; then
+            echo "Error: Backup already exists. Inspect /etc/nix manually."
+            exit 1
+        fi
+
+        sudo mv /etc/nix/nix.conf "$BACKUP"
+    fi
+
+    sudo env HOME=/var/root \
+        "$NIX_BIN" --extra-experimental-features "nix-command flakes" \
+        run nix-darwin -- switch --flake "$FLAKE"
+else
+    # Subsequent activations
+    sudo env HOME=/var/root \
+        PATH="/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+        /run/current-system/sw/bin/darwin-rebuild switch --flake "$FLAKE"
+fi
+
+echo "Configuration activated successfully."

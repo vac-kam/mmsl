@@ -1,0 +1,138 @@
+{ pkgs, ... }:
+
+let
+  host = import ./host.nix;
+in
+{
+  nixpkgs.hostPlatform = "aarch64-darwin";
+  nixpkgs.config.allowUnfree = true;
+
+  system.primaryUser = host.username;
+  system.stateVersion = 6;
+
+  users.users.${host.username} = {
+    name = host.username;
+    home = host.homeDirectory;
+  };
+  
+  security.pam.services.sudo_local.touchIdAuth = true;
+  
+  system.defaults = {
+    WindowManager = {
+      StandardHideWidgets = true;
+      StageManagerHideWidgets = true;
+    };
+
+    finder.CreateDesktop = false;
+    
+    dock = {
+      autohide = true;
+      tilesize = 36;
+      magnification = false;
+      show-recents = false;
+      minimize-to-application = true;
+      autohide-delay = 0.1;
+      autohide-time-modifier = 0.3;
+      persistent-apps = [];
+      orientation = "right";
+    };
+  };
+
+  programs._1password.enable = true;
+  programs._1password-gui.enable = true;
+
+  services.aerospace = {
+    enable = true;
+
+    settings = {
+      config-version = 2;
+
+      gaps = {
+        inner.horizontal = 10;
+        inner.vertical = 10;
+        outer.left = 10;
+        outer.right = 10;
+        outer.top = 10;
+        outer.bottom = 10;
+      };
+
+      mode.main.binding = {
+        alt-left = "focus left";
+        alt-down = "focus down";
+        alt-up = "focus up";
+        alt-right = "focus right";
+
+        alt-shift-left = "move left";
+        alt-shift-down = "move down";
+        alt-shift-up = "move up";
+        alt-shift-right = "move right";
+
+        alt-1 = "workspace 1";
+        alt-2 = "workspace 2";
+        alt-3 = "workspace 3";
+        alt-4 = "workspace 4";
+        alt-5 = "workspace 5";
+        alt-6 = "workspace 6";
+        alt-7 = "workspace 7";
+        alt-8 = "workspace 8";
+        alt-9 = "workspace 9";
+        alt-0 = "workspace 10";
+        
+	alt-shift-1 = "move-node-to-workspace 1 --focus-follows-window";
+        alt-shift-2 = "move-node-to-workspace 2 --focus-follows-window";
+        alt-shift-3 = "move-node-to-workspace 3 --focus-follows-window";
+        alt-shift-4 = "move-node-to-workspace 4 --focus-follows-window";
+        alt-shift-5 = "move-node-to-workspace 5 --focus-follows-window";
+        alt-shift-6 = "move-node-to-workspace 6 --focus-follows-window";
+        alt-shift-7 = "move-node-to-workspace 7 --focus-follows-window";
+        alt-shift-8 = "move-node-to-workspace 8 --focus-follows-window";
+        alt-shift-9 = "move-node-to-workspace 9 --focus-follows-window";
+        alt-shift-0 = "move-node-to-workspace 10 --focus-follows-window";
+        
+	alt-slash = "layout tiles horizontal vertical";
+        alt-comma = "layout accordion horizontal vertical";
+      };
+    };
+  };
+
+  environment.systemPackages = with pkgs; [
+    ghostty-bin
+
+    neovim
+    helix
+    tmux
+
+    git
+    lazygit
+    github-cli
+ 
+    claude-code
+ 
+    docker
+    docker-compose
+    
+    nodejs
+    apify-cli
+
+    google-chrome
+    librewolf
+ 
+    tailscale
+    tailscale-gui
+
+    spotify
+    slack
+    discord
+  ];
+
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    build-users-group = "nixbld";
+  };
+
+  environment.systemPath = [
+    "/run/current-system/sw/bin"
+  ];
+
+  home-manager.users.${host.username} = import ./home.nix;
+}
