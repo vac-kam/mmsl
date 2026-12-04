@@ -15,7 +15,10 @@ in
     home = host.homeDirectory;
   };
   
-  security.pam.services.sudo_local.touchIdAuth = true;
+  security.pam.services.sudo_local = {
+    touchIdAuth = true;
+    reattach = true; # Makes the Touch ID prompt work inside terminal multiplexers (tmux, zellij)
+  };
 
   system.keyboard = {
     enableKeyMapping = true;
