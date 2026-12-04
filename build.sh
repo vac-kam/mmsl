@@ -91,3 +91,8 @@ else
 fi
 
 echo "Configuration activated successfully."
+
+GH=/run/current-system/sw/bin/gh
+if ! "$GH" auth status &>/dev/null; then
+    "$GH" auth login
+fi
