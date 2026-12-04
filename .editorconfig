@@ -1,0 +1,38 @@
+root = true
+
+# Defaults for everything
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Nix (matches nixfmt's 2-space output)
+[*.nix]
+indent_size = 2
+
+# Lua (matches stylua defaults)
+[*.lua]
+indent_size = 4
+
+# Web / data formats (matches prettier defaults)
+[*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,json5,yaml,yml,html,css,scss,md}]
+indent_size = 2
+
+# Shell scripts
+[*.{sh,bash,zsh}]
+indent_size = 4
+
+# Generic config files
+[*.{conf,ini,toml}]
+indent_size = 4
+
+# Makefiles require real tabs
+[{Makefile,makefile,*.mk}]
+indent_style = tab
+
+# Git commit messages — don't trim, allow trailing whitespace markers
+[COMMIT_EDITMSG]
+trim_trailing_whitespace = false
