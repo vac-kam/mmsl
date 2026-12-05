@@ -91,6 +91,10 @@ else
         /run/current-system/sw/bin/darwin-rebuild switch --flake "$FLAKE"
 fi
 
+# Apply changed user defaults (e.g. keyboard shortcuts) to the running session.
+# nix-darwin does this as root, which doesn't reach the user's session.
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
 # AeroSpace isn't restarted on rebuilds (that would collapse all workspaces), so reload its config
 /run/current-system/sw/bin/aerospace reload-config 2>/dev/null || true
 

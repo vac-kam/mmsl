@@ -38,6 +38,12 @@ in
     };
 
     finder.CreateDesktop = false;
+
+    # Disable Spotlight shortcuts (cmd-space, alt-cmd-space); Raycast is the launcher
+    CustomUserPreferences."com.apple.symbolichotkeys".AppleSymbolicHotKeys = {
+      "64" = { enabled = false; value = { parameters = [ 32 49 1048576 ]; type = "standard"; }; };
+      "65" = { enabled = false; value = { parameters = [ 32 49 1572864 ]; type = "standard"; }; };
+    };
     
     dock = {
       autohide = true;
@@ -132,6 +138,8 @@ in
     
     nodejs
     apify-cli
+
+    raycast
 
     google-chrome
     librewolf
