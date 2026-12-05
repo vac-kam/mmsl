@@ -8,6 +8,19 @@ let
     else if builtins.isList v then map filterNulls (lib.filter (x: x != null) v)
     else v;
 
+  # Always a new window, unlike Spotlight/Dock, which only focus a running app
+  newTerminalWindow = pkgs.writeShellScript "new-terminal-window" ''
+    if pgrep -xq ghostty; then
+      osascript -e 'tell application id "com.mitchellh.ghostty"' -e 'new window' -e 'activate' -e 'end tell'
+    else
+      open -b com.mitchellh.ghostty
+    fi
+  '';
+
+  newFinderWindow = pkgs.writeShellScript "new-finder-window" ''
+    osascript -e 'tell application "Finder"' -e 'make new Finder window to home' -e 'activate' -e 'end tell'
+  '';
+
 in
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -116,7 +129,10 @@ in
       alt-shift-0 = "move-node-to-workspace 10 --focus-follows-window";
       
       alt-slash = "layout tiles horizontal vertical";
-      alt-comma = "layout accordion horizontal vertical";
+
+      alt-c = "close";
+      alt-q = "exec-and-forget ${newTerminalWindow}";
+      alt-e = "exec-and-forget ${newFinderWindow}";
     };
   };
 
