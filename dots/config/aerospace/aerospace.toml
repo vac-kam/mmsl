@@ -1,0 +1,77 @@
+# Hot reload: alt-shift-r (or `aerospace reload-config`). build.sh also reloads after a rebuild.
+config-version = 2
+
+start-at-login = false # started by launchd (nix-darwin)
+after-login-command = []
+after-startup-command = []
+
+default-root-container-layout = "tiles"
+default-root-container-orientation = "auto"
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+accordion-padding = 30
+
+on-focused-monitor-changed = ["move-mouse monitor-lazy-center"]
+
+[key-mapping]
+preset = "qwerty"
+
+[gaps]
+inner.horizontal = 12
+inner.vertical = 12
+outer.left = 8
+outer.right = 8
+outer.top = 8
+outer.bottom = 8
+
+[mode.main.binding]
+alt-left = "focus left"
+alt-down = "focus down"
+alt-up = "focus up"
+alt-right = "focus right"
+
+alt-shift-left = "move left"
+alt-shift-down = "move down"
+alt-shift-up = "move up"
+alt-shift-right = "move right"
+
+alt-1 = "workspace 1"
+alt-2 = "workspace 2"
+alt-3 = "workspace 3"
+alt-4 = "workspace 4"
+alt-5 = "workspace 5"
+alt-6 = "workspace 6"
+alt-7 = "workspace 7"
+alt-8 = "workspace 8"
+alt-9 = "workspace 9"
+alt-0 = "workspace 10"
+
+alt-shift-1 = "move-node-to-workspace 1 --focus-follows-window"
+alt-shift-2 = "move-node-to-workspace 2 --focus-follows-window"
+alt-shift-3 = "move-node-to-workspace 3 --focus-follows-window"
+alt-shift-4 = "move-node-to-workspace 4 --focus-follows-window"
+alt-shift-5 = "move-node-to-workspace 5 --focus-follows-window"
+alt-shift-6 = "move-node-to-workspace 6 --focus-follows-window"
+alt-shift-7 = "move-node-to-workspace 7 --focus-follows-window"
+alt-shift-8 = "move-node-to-workspace 8 --focus-follows-window"
+alt-shift-9 = "move-node-to-workspace 9 --focus-follows-window"
+alt-shift-0 = "move-node-to-workspace 10 --focus-follows-window"
+
+alt-slash = "layout tiles horizontal vertical"
+alt-period = "layout accordion tiles"
+alt-v = "layout floating tiling"
+alt-f = "fullscreen"
+
+ctrl-alt-left = "resize width -50"
+ctrl-alt-right = "resize width +50"
+ctrl-alt-up = "resize height +50"
+ctrl-alt-down = "resize height -50"
+ctrl-alt-b = "balance-sizes"
+
+alt-c = "close"
+alt-q = "exec-and-forget ~/.config/aerospace/new-terminal-window.sh"
+alt-e = "exec-and-forget ~/.config/aerospace/new-finder-window.sh"
+
+ctrl-alt-p = "exec-and-forget osascript -l JavaScript ~/.config/aerospace/toggle-appearance.js"
+
+alt-shift-r = "reload-config"
