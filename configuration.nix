@@ -82,17 +82,25 @@ in
   environment.etc."aerospace.toml".source =
     (pkgs.formats.toml { }).generate "aerospace.toml" (filterNulls config.services.aerospace.settings);
 
+  services.jankyborders = {
+    enable = true;
+    width = 4.0;
+    active_color = "glow(0xaaffffff)"; # 0xAARRGGBB
+    inactive_color = "0x00000000"; # transparent: hidden workspaces park windows in the bottom-right corner
+    blur_radius = 10.0;
+  };
+
   services.aerospace.enable = true;
   services.aerospace.settings = {
     config-version = 2;
 
     gaps = {
-      inner.horizontal = 10;
-      inner.vertical = 10;
-      outer.left = 10;
-      outer.right = 10;
-      outer.top = 10;
-      outer.bottom = 10;
+      inner.horizontal = 12;
+      inner.vertical = 12;
+      outer.left = 8;
+      outer.right = 8;
+      outer.top = 8;
+      outer.bottom = 8;
     };
 
     mode.main.binding = {
