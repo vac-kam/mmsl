@@ -91,6 +91,9 @@ else
         /run/current-system/sw/bin/darwin-rebuild switch --flake "$FLAKE"
 fi
 
+# AeroSpace isn't restarted on rebuilds (that would collapse all workspaces), so reload its config
+/run/current-system/sw/bin/aerospace reload-config 2>/dev/null || true
+
 echo "Configuration activated successfully."
 
 GH=/run/current-system/sw/bin/gh
