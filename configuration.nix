@@ -166,6 +166,7 @@ in
 
     git
     lazygit
+    delta
     github-cli
  
     claude-code

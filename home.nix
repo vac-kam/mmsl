@@ -10,6 +10,9 @@ in
   home.stateVersion = "26.11";
 
   programs.home-manager.enable = true;
+
+  # XDG_CONFIG_HOME=~/.config, so CLI tools (e.g. lazygit) use ~/.config instead of ~/Library
+  xdg.enable = true;
   programs.zsh = {
     enable = true;
     autosuggestion.enable = true;
