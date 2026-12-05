@@ -58,6 +58,21 @@ let
     ${pkgs.desktoppr}/bin/desktoppr all "$picture"
   '';
 
+  builtinKeyboardMapping =
+    let
+      leftCtrl = 30064771296;
+      fn = 1095216660483;
+      mapping = builtins.toJSON {
+        UserKeyMapping = [
+          { HIDKeyboardModifierMappingSrc = leftCtrl; HIDKeyboardModifierMappingDst = fn; }
+          { HIDKeyboardModifierMappingSrc = fn; HIDKeyboardModifierMappingDst = leftCtrl; }
+        ];
+      };
+    in
+    pkgs.writeShellScript "builtin-keyboard-mapping" ''
+      /usr/bin/hidutil property --set '{"UserKeyMapping":[]}' >/dev/null
+      /usr/bin/hidutil property --matching '{"Built-In":true}' --set '${mapping}' >/dev/null
+    '';
 in
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -76,9 +91,11 @@ in
     reattach = true; # Makes the Touch ID prompt work inside terminal multiplexers (tmux, zellij)
   };
 
-  system.keyboard = {
-    enableKeyMapping = true;
-    swapLeftCtrlAndFn = true;
+  # Swap left Ctrl and Fn on the built-in keyboard only (nix-darwin's system.keyboard applies to all
+  # keyboards). hidutil mappings don't survive a reboot, so reapply at every login.
+  launchd.user.agents.keyboard-mapping.serviceConfig = {
+    ProgramArguments = [ "${builtinKeyboardMapping}" ];
+    RunAtLoad = true;
   };
   
   system.defaults = {
