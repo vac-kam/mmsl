@@ -21,11 +21,6 @@ let
     osascript -e 'tell application "Finder"' -e 'make new Finder window to home' -e 'activate' -e 'end tell'
   '';
 
-  borderColor = {
-    dark = "glow(0xaaffffff)";
-    light = "glow(0xff9be4ec)";
-  };
-
   solidWallpaper = color: pkgs.runCommand "${color}-wallpaper.png" {
     nativeBuildInputs = [ pkgs.imagemagick ];
   } ''
@@ -41,18 +36,9 @@ let
   # their own. Run by dark-mode-notify at login and instantly on every light/dark switch.
   appearance = pkgs.writeShellScript "appearance" ''
     if [[ $DARKMODE == 1 ]]; then
-      border="${borderColor.dark}" picture="${wallpaper.dark}"
+      picture="${wallpaper.dark}"
     else
-      border="${borderColor.light}" picture="${wallpaper.light}"
-    fi
-
-    # A running JankyBorders accepts new settings via `borders key=value`
-    for _ in {1..50}; do
-      pgrep -xq borders && break
-      sleep 0.1
-    done
-    if pgrep -xq borders; then
-      ${config.services.jankyborders.package}/bin/borders active_color="$border"
+      picture="${wallpaper.light}"
     fi
 
     ${pkgs.desktoppr}/bin/desktoppr all "$picture"
@@ -73,6 +59,21 @@ let
       /usr/bin/hidutil property --set '{"UserKeyMapping":[]}' >/dev/null
       /usr/bin/hidutil property --matching '{"Built-In":true}' --set '${mapping}' >/dev/null
     '';
+
+  # Toggle light/dark with the same animated cross-fade as Control Center. System Events'
+  # "set dark mode" switches instantly, without the transition. Uses private SkyLight/AppKit API.
+  toggleAppearance = pkgs.writeText "toggle-appearance.js" ''
+    ObjC.import("Cocoa");
+    $.NSBundle.bundleWithPath("/System/Library/PrivateFrameworks/SkyLight.framework").load;
+    ObjC.bindFunction("SLSGetAppearanceThemeLegacy", ["bool", []]);
+    ObjC.bindFunction("SLSSetAppearanceThemeNotifying", ["void", ["bool", "bool"]]);
+
+    $.SLSSetAppearanceThemeNotifying(!$.SLSGetAppearanceThemeLegacy(), false);
+    $.NSClassFromString("NSGlobalPreferenceTransition").transition.postChangeNotificationCompletionHandler(0, () => {});
+
+    // Keep the process alive while the transition plays
+    $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(1));
+  '';
 in
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -139,7 +140,7 @@ in
   services.jankyborders = {
     enable = true;
     width = 4.0;
-    active_color = borderColor.dark; # 0xAARRGGBB
+    active_color = "glow(0xb3a0f0d8)"; # 0xAARRGGBB, bright desaturated teal
     inactive_color = "0x00000000"; # transparent: hidden workspaces park windows in the bottom-right corner
     blur_radius = 10.0;
   };
@@ -201,6 +202,8 @@ in
       alt-c = "close";
       alt-q = "exec-and-forget ${newTerminalWindow}";
       alt-e = "exec-and-forget ${newFinderWindow}";
+
+      ctrl-alt-p = "exec-and-forget osascript -l JavaScript ${toggleAppearance}";
     };
   };
 
