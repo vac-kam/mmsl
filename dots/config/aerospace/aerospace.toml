@@ -71,6 +71,10 @@ ctrl-alt-b = "balance-sizes"
 alt-c = "close"
 alt-q = "exec-and-forget ~/.config/aerospace/new-terminal-window.sh"
 alt-e = "exec-and-forget ~/.config/aerospace/new-finder-window.sh"
+# The browser binary hands --new-window over to an already running instance.
+# MOZ_DISABLE_SAFE_MODE_KEY: starting LibreWolf while alt is still held would ask for troubleshoot mode
+alt-b = 'exec-and-forget MOZ_DISABLE_SAFE_MODE_KEY=1 "/Applications/Nix Apps/LibreWolf.app/Contents/MacOS/librewolf" --new-window'
+alt-n = 'exec-and-forget "/Applications/Nix Apps/Google Chrome.app/Contents/MacOS/Google Chrome" --new-window'
 
 ctrl-alt-p = "exec-and-forget osascript -l JavaScript ~/.config/aerospace/toggle-appearance.js"
 
