@@ -2,6 +2,15 @@
 
 let
   host = import ./host.nix;
+  appearanceSettings = import ./appearance.nix;
+
+  # "#RRGGBB" or "#RRGGBBAA" -> JankyBorders' "glow(0xAARRGGBB)"
+  borderGlow = hex:
+    let
+      rgb = builtins.substring 1 6 hex;
+      alpha = if builtins.stringLength hex == 9 then builtins.substring 7 2 hex else "ff";
+    in
+    "glow(0x${alpha}${rgb})";
 
   filterNulls = v:
     if builtins.isAttrs v then lib.mapAttrs (_: filterNulls) (lib.filterAttrs (_: x: x != null) v)
@@ -21,24 +30,54 @@ let
     osascript -e 'tell application "Finder"' -e 'make new Finder window to home' -e 'activate' -e 'end tell'
   '';
 
-  solidWallpaper = color: pkgs.runCommand "${color}-wallpaper.png" {
-    nativeBuildInputs = [ pkgs.imagemagick ];
-  } ''
-    magick -size 1x1 xc:${color} PNG32:$out
-  '';
+  # Wallpapers come from gitignored files in the repo root, per mode:
+  #   wallpaper-{dark,light}.*  used as is
+  #   wallpaper.*               used for both, darkened (dark) or lightened (light) by an overlay
+  #                             whose strength is set in appearance.nix
+  #   neither                   solid #000000 (dark) or #FFFFFF (light)
+  findImage = base:
+    let
+      matches = builtins.filter (name: builtins.match "${base}\\.[^.]+" name != null)
+        (builtins.attrNames (builtins.readDir ./.));
+    in
+    if matches == [ ] then null else ./. + "/${builtins.head matches}";
+
+  mkWallpaper = mode: color:
+    let
+      overlayAlpha = toString (appearanceSettings.wallpaperOverlay.${mode} / 100.0);
+      own = findImage "wallpaper-${mode}";
+      base = findImage "wallpaper";
+      magick = args: pkgs.runCommand "wallpaper-${mode}.png" {
+        nativeBuildInputs = [ pkgs.imagemagick ];
+      } "magick ${args} PNG32:$out";
+    in
+    if own != null then own
+    else if base != null then
+      magick "${base} \\( +clone -fill 'rgba(${color},${overlayAlpha})' -draw 'color 0,0 reset' \\) -composite"
+    else
+      magick "-size 1x1 xc:'rgb(${color})'";
 
   wallpaper = {
-    dark = solidWallpaper "black";
-    light = solidWallpaper "white";
+    dark = mkWallpaper "dark" "0,0,0";
+    light = mkWallpaper "light" "255,255,255";
   };
 
   # Applies the light/dark variants of things that can't follow the system appearance on
   # their own. Run by dark-mode-notify at login and instantly on every light/dark switch.
   appearance = pkgs.writeShellScript "appearance" ''
     if [[ $DARKMODE == 1 ]]; then
-      picture="${wallpaper.dark}"
+      border="${borderGlow appearanceSettings.border.dark}" picture="${wallpaper.dark}"
     else
-      picture="${wallpaper.light}"
+      border="${borderGlow appearanceSettings.border.light}" picture="${wallpaper.light}"
+    fi
+
+    # A running JankyBorders accepts new settings via `borders key=value`
+    for _ in {1..50}; do
+      pgrep -xq borders && break
+      sleep 0.1
+    done
+    if pgrep -xq borders; then
+      ${config.services.jankyborders.package}/bin/borders active_color="$border"
     fi
 
     ${pkgs.desktoppr}/bin/desktoppr all "$picture"
@@ -140,7 +179,7 @@ in
   services.jankyborders = {
     enable = true;
     width = 4.0;
-    active_color = "glow(0xb3a0f0d8)"; # 0xAARRGGBB, bright desaturated teal
+    active_color = borderGlow appearanceSettings.border.dark; # appearance script switches it per mode
     inactive_color = "0x00000000"; # transparent: hidden workspaces park windows in the bottom-right corner
     blur_radius = 10.0;
   };
@@ -227,6 +266,7 @@ in
     apify-cli
 
     raycast
+    pinta
 
     google-chrome
     librewolf

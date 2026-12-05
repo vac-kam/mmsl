@@ -58,6 +58,12 @@ if ! xcode-select -p &>/dev/null; then
     exit 1
 fi
 
+# Install Rosetta 2 (x86_64 app support) if missing
+if ! arch -x86_64 /usr/bin/true &>/dev/null; then
+    echo "Rosetta 2 missing. Installing..."
+    sudo softwareupdate --install-rosetta --agree-to-license
+fi
+
 NIX_BIN="$(command -v nix || true)"
 if [[ -z "$NIX_BIN" ]]; then
     NIX_BIN="/nix/var/nix/profiles/default/bin/nix"
