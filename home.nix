@@ -3,12 +3,6 @@
 let
   host = import ./host.nix;
 
-  blackWallpaper = pkgs.runCommand "black-wallpaper.png" {
-    nativeBuildInputs = [ pkgs.imagemagick ];
-  } ''
-    magick -size 1x1 xc:black PNG32:$out
-  '';
-
   linkDots = dir: mkSource:
     builtins.mapAttrs (name: _: mkSource name) (removeAttrs (builtins.readDir dir) [ ".gitkeep" ]);
 in
@@ -63,15 +57,6 @@ in
     settings.user = {
       name = host.gitName;
       email = host.gitEmail;
-    };
-  };
-
-  programs.desktoppr = {
-    enable = true;
-    settings = {
-      picture = "${blackWallpaper}";
-      color = "000000";
-      scale = "fill";
     };
   };
 

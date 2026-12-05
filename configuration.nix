@@ -21,6 +21,43 @@ let
     osascript -e 'tell application "Finder"' -e 'make new Finder window to home' -e 'activate' -e 'end tell'
   '';
 
+  borderColor = {
+    dark = "glow(0xaaffffff)";
+    light = "glow(0xff9be4ec)";
+  };
+
+  solidWallpaper = color: pkgs.runCommand "${color}-wallpaper.png" {
+    nativeBuildInputs = [ pkgs.imagemagick ];
+  } ''
+    magick -size 1x1 xc:${color} PNG32:$out
+  '';
+
+  wallpaper = {
+    dark = solidWallpaper "black";
+    light = solidWallpaper "white";
+  };
+
+  # Applies the light/dark variants of things that can't follow the system appearance on
+  # their own. Run by dark-mode-notify at login and instantly on every light/dark switch.
+  appearance = pkgs.writeShellScript "appearance" ''
+    if [[ $DARKMODE == 1 ]]; then
+      border="${borderColor.dark}" picture="${wallpaper.dark}"
+    else
+      border="${borderColor.light}" picture="${wallpaper.light}"
+    fi
+
+    # A running JankyBorders accepts new settings via `borders key=value`
+    for _ in {1..50}; do
+      pgrep -xq borders && break
+      sleep 0.1
+    done
+    if pgrep -xq borders; then
+      ${config.services.jankyborders.package}/bin/borders active_color="$border"
+    fi
+
+    ${pkgs.desktoppr}/bin/desktoppr all "$picture"
+  '';
+
 in
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -85,9 +122,15 @@ in
   services.jankyborders = {
     enable = true;
     width = 4.0;
-    active_color = "glow(0xaaffffff)"; # 0xAARRGGBB
+    active_color = borderColor.dark; # 0xAARRGGBB
     inactive_color = "0x00000000"; # transparent: hidden workspaces park windows in the bottom-right corner
     blur_radius = 10.0;
+  };
+
+  launchd.user.agents.appearance.serviceConfig = {
+    ProgramArguments = [ "${pkgs.dark-mode-notify}/bin/dark-mode-notify" "${appearance}" ];
+    KeepAlive = true;
+    RunAtLoad = true;
   };
 
   services.aerospace.enable = true;
