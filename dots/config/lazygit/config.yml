@@ -1,5 +1,5 @@
 git:
-  pagers:
+  diffRenderers:
     - colorArg: always
       # delta can't detect the terminal background inside lazygit, so follow the macOS appearance
-      pager: delta --$([ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = "Dark" ] && echo "dark" || echo "light") --paging=never
+      command: delta --$([ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = "Dark" ] && echo "dark" || echo "light") --paging=never
