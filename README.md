@@ -26,6 +26,7 @@ Then `nixrebuild` to apply changes, `nixupdate` to update nixpkgs & co. (`flake.
 | `install.sh`   | clone + `build.sh`                                                    |
 | `build.sh`     | installs Nix / CLT / Rosetta, generates `nix/host.nix`, rebuilds      |
 | `nix/`         | system (`configuration.nix`), user (`home.nix`), `appearance.nix`     |
+| `nix/commit-signing.nix` | optional, gitignored git signing; see `.example`        |
 | `dots/config/` | → `~/.config/`, live symlinks                                         |
 | `dots/home/`   | → `~/`, needs `nixrebuild`                                           |
 | `wallpaper*`   | optional, gitignored: `wallpaper-{dark,light}.*` or one `wallpaper.*` |

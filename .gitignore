@@ -1,2 +1,3 @@
 nix/host.nix
 wallpaper*
+nix/commit-signing.nix

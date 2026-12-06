@@ -13,6 +13,9 @@ let
     builtins.mapAttrs (name: _: mkSource name) (removeAttrs (builtins.readDir dir) [ ".gitkeep" ]);
 in
 {
+  # Optional, gitignored commit signing settings (see commit-signing.nix.example)
+  imports = if builtins.pathExists ./commit-signing.nix then [ ./commit-signing.nix ] else [ ];
+
   home.stateVersion = "26.11";
 
   home.sessionVariables.EDITOR = "nvim";
