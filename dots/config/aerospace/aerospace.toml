@@ -17,12 +17,12 @@ on-focused-monitor-changed = ["move-mouse monitor-lazy-center"]
 preset = "qwerty"
 
 [gaps]
-inner.horizontal = 12
-inner.vertical = 12
-outer.left = 8
-outer.right = 8
-outer.top = 8
-outer.bottom = 8
+inner.horizontal = 18
+inner.vertical = 18
+outer.left = 14
+outer.right = 14
+outer.top = 6
+outer.bottom = 14
 
 [mode.main.binding]
 alt-left = "focus left"
@@ -78,5 +78,7 @@ alt-b = 'exec-and-forget MOZ_DISABLE_SAFE_MODE_KEY=1 ~/.config/aerospace/new-win
 alt-n = 'exec-and-forget ~/.config/aerospace/new-window.sh com.google.Chrome "/Applications/Nix Apps/Google Chrome.app/Contents/MacOS/Google Chrome" --new-window'
 
 ctrl-alt-p = "exec-and-forget osascript -l JavaScript ~/.config/aerospace/toggle-appearance.js"
+
+cmd-space = "exec-and-forget ~/.config/aerospace/launcher.sh"
 
 alt-shift-r = "reload-config"
