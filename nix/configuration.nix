@@ -280,6 +280,7 @@ in
 
     # General applications
     pinta
+    openscad-unstable
     spotify
     slack
     discord
