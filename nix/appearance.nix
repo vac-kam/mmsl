@@ -6,8 +6,8 @@
     light = "#ffdd88cc";
   };
 
-  # How strongly ./wallpaper.* is darkened (dark mode) or lightened (light mode), in percent.
-  # Only applies when there's no ./wallpaper-dark.* / ./wallpaper-light.*.
+  # How strongly wallpaper.* (repo root) is darkened (dark mode) or lightened (light mode), in percent.
+  # Only applies when there's no wallpaper-dark.* / wallpaper-light.*.
   wallpaperOverlay = {
     dark = 70;
     light = 15;

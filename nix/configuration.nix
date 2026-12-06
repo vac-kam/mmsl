@@ -27,10 +27,10 @@ let
     base:
     let
       matches = builtins.filter (name: builtins.match "${base}\\.[^.]+" name != null) (
-        builtins.attrNames (builtins.readDir ./.)
+        builtins.attrNames (builtins.readDir ../.)
       );
     in
-    if matches == [ ] then null else ./. + "/${builtins.head matches}";
+    if matches == [ ] then null else ../. + "/${builtins.head matches}";
 
   mkWallpaper =
     mode: color:

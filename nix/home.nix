@@ -83,13 +83,13 @@ in
   home.sessionPath = [ "$HOME/.npm-global/bin" ];
 
   # Every entry in dots/config/ is symlinked out of store into ~/.config/, so edits apply live.
-  xdg.configFile = linkDots ./dots/config (name: {
+  xdg.configFile = linkDots ../dots/config (name: {
     source = config.lib.file.mkOutOfStoreSymlink "${host.homeDirectory}/.config/mmsl/dots/config/${name}";
   });
 
   # Every entry in dots/home/ is copied into ~/ via the store, so edits require a rebuild.
-  home.file = linkDots ./dots/home (name: {
-    source = ./dots/home/${name};
+  home.file = linkDots ../dots/home (name: {
+    source = ../dots/home/${name};
     recursive = true;
   });
 }

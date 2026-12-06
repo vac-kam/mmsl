@@ -6,7 +6,7 @@ CONFIG_DIR="$HOME/.config/mmsl"
 # Generate machine-specific configuration
 HOSTNAME="$(scutil --get LocalHostName)"
 USERNAME="$(whoami)"
-HOST_FILE="$CONFIG_DIR/host.nix"
+HOST_FILE="$CONFIG_DIR/nix/host.nix"
 
 read_host_value() {
     [[ -f "$HOST_FILE" ]] || return 0

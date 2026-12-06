@@ -22,7 +22,7 @@
     {
       darwinConfigurations."mmsl" = nix-darwin.lib.darwinSystem {
         modules = [
-          ./configuration.nix
+          ./nix/configuration.nix
           home-manager.darwinModules.home-manager
         ];
       };
