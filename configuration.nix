@@ -93,7 +93,7 @@ in
     name = host.username;
     home = host.homeDirectory;
   };
-  
+
   security.pam.services.sudo_local = {
     touchIdAuth = true;
     reattach = true; # Makes the Touch ID prompt work inside terminal multiplexers (tmux, zellij)
@@ -105,7 +105,7 @@ in
     ProgramArguments = [ "${builtinKeyboardMapping}" ];
     RunAtLoad = true;
   };
-  
+
   system.defaults = {
     WindowManager = {
       StandardHideWidgets = true;
@@ -119,7 +119,7 @@ in
       "64" = { enabled = false; value = { parameters = [ 32 49 1048576 ]; type = "standard"; }; };
       "65" = { enabled = false; value = { parameters = [ 32 49 1572864 ]; type = "standard"; }; };
     };
-    
+
     dock = {
       autohide = true;
       tilesize = 36;
@@ -158,34 +158,42 @@ in
   };
 
   environment.systemPackages = with pkgs; [
+    # Term, editors, multiplexers
     ghostty-bin
-
     neovim
     helix
     tmux
 
+    # Source control
     git
     lazygit
     delta
     github-cli
- 
-    claude-code
- 
+
+    # Containerization
     docker
     docker-compose
-    
+    lazydocker
+
+    # CLI
     nodejs
     apify-cli
+    claude-code
+    fastfetch
 
+    # System interface
     raycast
-    pinta
 
+    # Browsers
     google-chrome
     librewolf
- 
+
+    # Networking
     tailscale
     tailscale-gui
 
+    # General applications
+    pinta
     spotify
     slack
     discord

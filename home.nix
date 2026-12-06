@@ -13,12 +13,14 @@ in
 
   # XDG_CONFIG_HOME=~/.config, so CLI tools (e.g. lazygit) use ~/.config instead of ~/Library
   xdg.enable = true;
+
   programs.zsh = {
     enable = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
     historySubstringSearch.enable = true;
     history = {
+      path = "${config.home.homeDirectory}/.zsh_history"; # xdg.enable would move it into ~/.config/zsh
       size = 100000;
       save = 100000;
       ignoreDups = true;
@@ -31,24 +33,10 @@ in
       rebuild = "${host.homeDirectory}/.config/mmsl/build.sh";
       nixclean = "sudo nix-collect-garbage --delete-older-than 7d && nix-collect-garbage --delete-older-than 7d";
     };
-    plugins = [
-      {
-        name = "powerlevel10k";
-        src = pkgs.zsh-powerlevel10k;
-        file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
-      }
-    ];
-    initContent = lib.mkMerge [
-      (lib.mkBefore ''
-        if [[ -r "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
-          source "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh"
-        fi
-      '')
-      ''
-        [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
-      ''
-    ];
   };
+
+  # Prompt, configured in dots/config/starship.toml
+  programs.starship.enable = true;
 
   programs.fzf = {
     enable = true;

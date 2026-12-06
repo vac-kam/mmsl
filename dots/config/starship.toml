@@ -1,0 +1,30 @@
+# Starship prompt. Hot reload: changes apply from the next prompt.
+# Docs: https://starship.rs/config/
+
+add_newline = false
+format = "$directory$git_branch$git_status$nix_shell$cmd_duration$line_break$character"
+
+[directory]
+truncation_length = 3
+style = "bold yellow"
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+symbol = " "
+style = "bright-white"
+
+[git_status]
+format = "[$all_status$ahead_behind]($style) "
+style = "red"
+
+[nix_shell]
+format = "[$symbol]($style) "
+symbol = "❄️"
+
+[cmd_duration]
+format = "[$duration]($style) "
+style = "dimmed"
+
+[character]
+success_symbol = "[❯](green)"
+error_symbol = "[❯](red)"

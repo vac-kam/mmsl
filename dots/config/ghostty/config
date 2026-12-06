@@ -14,5 +14,3 @@ window-theme = auto
 
 app-notifications = no-config-reload
 
-background-opacity = 0.8
-background-blur = 10
