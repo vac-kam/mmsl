@@ -203,6 +203,14 @@ in
     ghostty-bin
     neovim
     ripgrep # telescope live grep
+    yazi
+    btop
+    jq
+    wget
+    visidata
+    w3m
+    presenterm
+    libqalculate
     # Language servers and formatters used by the neovim config
     typescript-language-server
     typescript
