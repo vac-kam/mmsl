@@ -243,6 +243,7 @@ in
     nixfmt
     go
     gopls
+    openscad-lsp
     helix
     tmux
 

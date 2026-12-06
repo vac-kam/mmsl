@@ -61,4 +61,7 @@ vim.lsp.config("nixd", { capabilities = capabilities })
 -- Golang
 vim.lsp.config("gopls", { capabilities = capabilities })
 
-vim.lsp.enable({ "ts_ls", "lua_ls", "nixd", "gopls" })
+-- OpenSCAD
+vim.lsp.config("openscad_lsp", { capabilities = capabilities })
+
+vim.lsp.enable({ "ts_ls", "lua_ls", "nixd", "gopls", "openscad_lsp" })
