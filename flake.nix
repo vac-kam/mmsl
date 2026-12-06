@@ -11,13 +11,20 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager, ... }: {
-    darwinConfigurations."mmsl" =
-      nix-darwin.lib.darwinSystem {
+  outputs =
+    inputs@{
+      self,
+      nix-darwin,
+      nixpkgs,
+      home-manager,
+      ...
+    }:
+    {
+      darwinConfigurations."mmsl" = nix-darwin.lib.darwinSystem {
         modules = [
           ./configuration.nix
           home-manager.darwinModules.home-manager
         ];
       };
-  };
+    };
 }

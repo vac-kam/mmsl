@@ -1,11 +1,17 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   host = import ./host.nix;
   appearanceSettings = import ./appearance.nix;
 
   # "#RRGGBB" or "#RRGGBBAA" -> JankyBorders' "glow(0xAARRGGBB)"
-  borderGlow = hex:
+  borderGlow =
+    hex:
     let
       rgb = builtins.substring 1 6 hex;
       alpha = if builtins.stringLength hex == 9 then builtins.substring 7 2 hex else "ff";
@@ -17,23 +23,29 @@ let
   #   wallpaper.*               used for both, darkened (dark) or lightened (light) by an overlay
   #                             whose strength is set in appearance.nix
   #   neither                   solid #000000 (dark) or #FFFFFF (light)
-  findImage = base:
+  findImage =
+    base:
     let
-      matches = builtins.filter (name: builtins.match "${base}\\.[^.]+" name != null)
-        (builtins.attrNames (builtins.readDir ./.));
+      matches = builtins.filter (name: builtins.match "${base}\\.[^.]+" name != null) (
+        builtins.attrNames (builtins.readDir ./.)
+      );
     in
     if matches == [ ] then null else ./. + "/${builtins.head matches}";
 
-  mkWallpaper = mode: color:
+  mkWallpaper =
+    mode: color:
     let
       overlayAlpha = toString (appearanceSettings.wallpaperOverlay.${mode} / 100.0);
       own = findImage "wallpaper-${mode}";
       base = findImage "wallpaper";
-      magick = args: pkgs.runCommand "wallpaper-${mode}.png" {
-        nativeBuildInputs = [ pkgs.imagemagick ];
-      } "magick ${args} PNG32:$out";
+      magick =
+        args:
+        pkgs.runCommand "wallpaper-${mode}.png" {
+          nativeBuildInputs = [ pkgs.imagemagick ];
+        } "magick ${args} PNG32:$out";
     in
-    if own != null then own
+    if own != null then
+      own
     else if base != null then
       magick "${base} \\( +clone -fill 'rgba(${color},${overlayAlpha})' -draw 'color 0,0 reset' \\) -composite"
     else
@@ -71,8 +83,14 @@ let
       fn = 1095216660483;
       mapping = builtins.toJSON {
         UserKeyMapping = [
-          { HIDKeyboardModifierMappingSrc = leftCtrl; HIDKeyboardModifierMappingDst = fn; }
-          { HIDKeyboardModifierMappingSrc = fn; HIDKeyboardModifierMappingDst = leftCtrl; }
+          {
+            HIDKeyboardModifierMappingSrc = leftCtrl;
+            HIDKeyboardModifierMappingDst = fn;
+          }
+          {
+            HIDKeyboardModifierMappingSrc = fn;
+            HIDKeyboardModifierMappingDst = leftCtrl;
+          }
         ];
       };
     in
@@ -116,8 +134,28 @@ in
 
     # Disable Spotlight shortcuts (cmd-space, alt-cmd-space); Raycast is the launcher
     CustomUserPreferences."com.apple.symbolichotkeys".AppleSymbolicHotKeys = {
-      "64" = { enabled = false; value = { parameters = [ 32 49 1048576 ]; type = "standard"; }; };
-      "65" = { enabled = false; value = { parameters = [ 32 49 1572864 ]; type = "standard"; }; };
+      "64" = {
+        enabled = false;
+        value = {
+          parameters = [
+            32
+            49
+            1048576
+          ];
+          type = "standard";
+        };
+      };
+      "65" = {
+        enabled = false;
+        value = {
+          parameters = [
+            32
+            49
+            1572864
+          ];
+          type = "standard";
+        };
+      };
     };
 
     dock = {
@@ -128,7 +166,7 @@ in
       minimize-to-application = true;
       autohide-delay = 0.1;
       autohide-time-modifier = 0.3;
-      persistent-apps = [];
+      persistent-apps = [ ];
       orientation = "right";
     };
   };
@@ -140,8 +178,8 @@ in
   # Without --config-path the launchd agent doesn't change (and restart AeroSpace, which dumps all
   # windows into one workspace) on every rebuild; build.sh runs reload-config instead.
   services.aerospace.enable = true;
-  launchd.user.agents.aerospace.command = lib.mkForce
-    "${config.services.aerospace.package}/Applications/AeroSpace.app/Contents/MacOS/AeroSpace";
+  launchd.user.agents.aerospace.command =
+    lib.mkForce "${config.services.aerospace.package}/Applications/AeroSpace.app/Contents/MacOS/AeroSpace";
 
   services.jankyborders = {
     enable = true;
@@ -152,7 +190,10 @@ in
   };
 
   launchd.user.agents.appearance.serviceConfig = {
-    ProgramArguments = [ "${pkgs.dark-mode-notify}/bin/dark-mode-notify" "${appearance}" ];
+    ProgramArguments = [
+      "${pkgs.dark-mode-notify}/bin/dark-mode-notify"
+      "${appearance}"
+    ];
     KeepAlive = true;
     RunAtLoad = true;
   };
@@ -161,6 +202,18 @@ in
     # Term, editors, multiplexers
     ghostty-bin
     neovim
+    ripgrep # telescope live grep
+    # Language servers and formatters used by the neovim config
+    typescript-language-server
+    typescript
+    prettierd
+    eslint_d
+    lua-language-server
+    stylua
+    nixd
+    nixfmt
+    go
+    gopls
     helix
     tmux
 
@@ -204,7 +257,10 @@ in
   ];
 
   nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
     build-users-group = "nixbld";
   };
 

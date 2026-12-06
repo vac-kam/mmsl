@@ -1,9 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   host = import ./host.nix;
 
-  linkDots = dir: mkSource:
+  linkDots =
+    dir: mkSource:
     builtins.mapAttrs (name: _: mkSource name) (removeAttrs (builtins.readDir dir) [ ".gitkeep" ]);
 in
 {
