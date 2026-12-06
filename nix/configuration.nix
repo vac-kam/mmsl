@@ -262,6 +262,9 @@ in
     nodejs
     apify-cli
     claude-code
+    codex
+    opencode
+    pi-coding-agent
     fastfetch
 
     # System interface

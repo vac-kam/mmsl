@@ -39,7 +39,8 @@ in
       lg = "lazygit";
       top = "btop";
       vim = "nvim";
-      rebuild = "${host.homeDirectory}/.config/mmsl/build.sh";
+      nixrebuild = "${host.homeDirectory}/.config/mmsl/build.sh";
+      nixupdate = "nix flake update --flake ${host.homeDirectory}/.config/mmsl";
       nixclean = "sudo nix-collect-garbage --delete-older-than 7d && nix-collect-garbage --delete-older-than 7d";
     };
   };

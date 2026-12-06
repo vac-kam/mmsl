@@ -9,7 +9,7 @@ Declarative macOS via nix-darwin + home-manager.
 curl -fsSL https://raw.githubusercontent.com/vac-kam/mmsl/HEAD/install.sh | sh
 ```
 
-Then `rebuild` to apply changes.
+Then `nixrebuild` to apply changes, `nixupdate` to update nixpkgs & co. (`flake.lock`).
 
 ## Features
 
@@ -27,10 +27,10 @@ Then `rebuild` to apply changes.
 | `build.sh`     | installs Nix / CLT / Rosetta, generates `nix/host.nix`, rebuilds      |
 | `nix/`         | system (`configuration.nix`), user (`home.nix`), `appearance.nix`     |
 | `dots/config/` | → `~/.config/`, live symlinks                                         |
-| `dots/home/`   | → `~/`, needs `rebuild`                                               |
+| `dots/home/`   | → `~/`, needs `nixrebuild`                                           |
 | `wallpaper*`   | optional, gitignored: `wallpaper-{dark,light}.*` or one `wallpaper.*` |
 
 ## Notes
 
-- New top-level entries in `dots/*/` need a `rebuild`.
+- New top-level entries in `dots/*/` need a `nixrebuild`.
 - Hostname comes from macOS, so change it there.
