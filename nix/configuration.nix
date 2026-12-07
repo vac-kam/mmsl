@@ -255,6 +255,7 @@ in
 
     # Containerization
     docker
+    colima
     docker-compose
     lazydocker
 
