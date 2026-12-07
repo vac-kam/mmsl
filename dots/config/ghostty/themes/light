@@ -19,5 +19,5 @@ palette = 12=#9ab4d5
 palette = 13=#c5a9d8
 palette = 14=#7eb7b3
 palette = 15=#4a4a4a
-background-opacity = 0.85
-background-blur = 3
+background-opacity = 0.9
+background-blur = 5
