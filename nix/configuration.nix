@@ -133,9 +133,8 @@ in
 
   # Start these apps at login, in the background. Uses the /Applications/Nix Apps copies, so
   # permissions granted to them (e.g. Accessibility) apply.
-  launchd.user.agents.KeepingYouAwake = startAtLogin "KeepingYouAwake";
   launchd.user.agents.UnnaturalScrollWheels = startAtLogin "UnnaturalScrollWheels";
-  launchd.user.agents.boringNotch = startAtLogin "boringNotch";
+  launchd.user.agents.Vorssaint = startAtLogin "Vorssaint";
 
   system.defaults = {
     WindowManager = {
@@ -171,11 +170,7 @@ in
       };
     };
 
-    # Boring Notch lives in the read-only nix store, so its self-updater can't work
-    CustomUserPreferences."theboringteam.boringnotch".SUEnableAutomaticChecks = false;
-
     # Hide menu bar icons
-    CustomUserPreferences."theboringteam.boringnotch".menubarIcon = false;
     CustomUserPreferences."com.theron.UnnaturalScrollWheels".ShowMenuBarIcon = false;
     CustomUserPreferences."com.apple.Spotlight".MenuItemHidden = 1; # applies after Spotlight restarts (or relogin)
 
@@ -271,9 +266,8 @@ in
     # System interface
     raycast
     choose-gui # app launcher on cmd-space (dots/config/aerospace/launcher.sh)
-    keepingyouawake
     unnaturalscrollwheels
-    (callPackage ./boring-notch.nix { })
+    (callPackage ./vorssaint.nix { })
 
     # Browsers
     google-chrome
